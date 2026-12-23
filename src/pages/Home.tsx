@@ -79,7 +79,7 @@ export default function Home() {
         <div className="space-y-4 p-4">
           {!upcoming && (
             <p className="rounded-xl bg-stone-50 px-3 py-2 text-xs text-stone-500">
-              다음 찬양은 아직 정해지지 않았습니다. 정해지면 여기에 나타납니다.
+              다음 찬양은 아직 정해지지 않았습니다.
             </p>
           )}
 

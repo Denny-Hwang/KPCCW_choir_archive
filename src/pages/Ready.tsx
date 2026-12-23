@@ -43,7 +43,7 @@ export default function Ready() {
   if (!r.service) {
     return (
       <div className="space-y-4">
-        <Empty title="다음 찬양일이 아직 없습니다." hint="선곡 화면에서 다음 달 찬양을 정하면 여기에 준비 상태가 나옵니다." />
+        <Empty title="다음 찬양일이 아직 없습니다." />
         <Link to="/planner" className="btn-primary w-full">선곡하러 가기</Link>
       </div>
     )
@@ -126,9 +126,7 @@ export default function Ready() {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-stone-500">
-            연습 일정이 없습니다. 곡 화면의 <b>다음 찬양으로</b>나 선곡 화면에서 넣을 수 있습니다.
-          </p>
+          <p className="text-sm text-stone-500">연습 일정이 없습니다.</p>
         )}
       </Section>
 

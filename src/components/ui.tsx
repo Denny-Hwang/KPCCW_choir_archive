@@ -17,11 +17,10 @@ export function UnverifiedBadge() {
   return <Badge tone="warn">미확인</Badge>
 }
 
-export function Empty({ title, hint }: { title: string; hint?: string }) {
+export function Empty({ title }: { title: string }) {
   return (
     <div className="card p-8 text-center">
       <p className="text-sm font-medium text-stone-600">{title}</p>
-      {hint && <p className="mt-1 text-xs text-stone-400">{hint}</p>}
     </div>
   )
 }

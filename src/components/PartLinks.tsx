@@ -148,7 +148,6 @@ export function PartLinkList({
               <span className="text-base font-bold">{link.파트}</span>
               <span className="flex flex-wrap items-center gap-1">
                 {link.검증 ? <Badge tone="ok">확인됨</Badge> : <UnverifiedBadge />}
-                {link.출처 && <Badge>{link.출처}</Badge>}
                 {action?.(link)}
               </span>
             </div>

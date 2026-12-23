@@ -17,7 +17,8 @@ function linkId(link: PracticeLink): string {
  * 영상을 보는 자리에서 하게 한다 — 공지할 곡만 그때그때 확인하면 되므로, 서가 전체를 한 번에
  * 검수할 필요가 없다. 켠 것을 끄는 것도 같은 자리에서 한다(잘못 누른 것을 되돌릴 수 있어야 한다).
  *
- * 편집 키가 없으면 목록 위에 입력칸을 펼치고, 누른 버튼 옆에 그 사실을 적는다.
+ * 편집 키 칸은 키 없이 버튼을 눌렀을 때만 목록 위에 펼치고, 누른 버튼 옆에 그 사실을 적는다.
+ * 영상만 보러 온 대원에게 키 입력칸과 경고를 보일 이유가 없다.
  */
 export function VerifyLinks({ links }: { links: PracticeLink[] }) {
   const { reload } = useArchive()
@@ -25,17 +26,15 @@ export function VerifyLinks({ links }: { links: PracticeLink[] }) {
   const [editingKey, setEditingKey] = useState(false)
   const [pending, setPending] = useState<Set<string>>(new Set())
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [keyError, setKeyError] = useState<string | null>(null)
 
   async function toggle(link: PracticeLink, 검증: boolean) {
     const id = linkId(link)
     const trimmed = key.trim()
     if (!trimmed) {
       setEditingKey(true)
-      setKeyError('편집 키를 넣고 다시 누르세요.')
+      setErrors((prev) => ({ ...prev, [id]: '위의 편집 키 칸을 채우고 다시 누르세요.' }))
       return
     }
-    setKeyError(null)
     setWriteKey(trimmed)
     setErrors((prev) => ({ ...prev, [id]: '' }))
     setPending((prev) => new Set(prev).add(id))
@@ -60,24 +59,21 @@ export function VerifyLinks({ links }: { links: PracticeLink[] }) {
   }
 
   const unverified = links.filter((l) => !l.검증).length
-  // 영상이 하나도 없으면 위의 "아직 없는 파트"(MissingParts)가 이미 말한다.
+  // 영상이 하나도 없으면 위의 "없는 파트 유튜브에서 찾기"(MissingParts)가 이미 말한다.
   if (!links.length) return null
 
   return (
     <div className="space-y-3">
-      {links.length > 0 && (
+      {(unverified > 0 || editingKey || key) && (
         <div className="rounded-xl bg-stone-50 p-3 text-xs text-stone-500">
-          {unverified > 0
-            ? `확인 대기 ${unverified}개. 영상을 재생해 보고 맞으면 [확인]을 누르세요. 확인한 영상만 공지에 들어갑니다.`
-            : '모든 영상이 확인되어 공지에 들어갑니다.'}
-          {(editingKey || !key) && (
+          {unverified > 0 && `확인 대기 ${unverified}개 (공지에서 빠짐)`}
+          {editingKey && (
             <div className="mt-2">
               <WriteKeyField
                 value={key}
                 onChange={setKey}
                 editing
                 onEdit={() => setEditingKey(true)}
-                error={keyError}
                 compact
               />
             </div>

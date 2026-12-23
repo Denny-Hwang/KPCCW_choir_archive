@@ -68,13 +68,10 @@ export function WriteKeyField({
             disabled={disabled}
             aria-label="편집자 이름"
           />
-          <p className="text-xs text-stone-400">이 브라우저에만 저장됩니다. 총무·지휘자만 알고 있으면 됩니다.</p>
         </>
       ) : (
         !compact && (
-          <p className="text-xs text-stone-500">
-            저장된 키를 씁니다{editor ? ` · ${editor}` : ''}.
-          </p>
+          <p className="text-xs text-stone-500">저장됨{editor ? ` · ${editor}` : ''}</p>
         )
       )}
       <DefaultKeyWarning />

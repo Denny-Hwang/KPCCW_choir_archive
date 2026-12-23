@@ -187,9 +187,9 @@ export function PlanDialog({ song, onClose }: { song: Song; onClose: () => void 
                   </button>
                 </div>
                 {rehearsals.fromSheet && (
-                  <p className="text-xs text-stone-500">시트에 있는 일정을 불러왔습니다. 같은 날·시각은 다시 넣지 않습니다.</p>
+                  <p className="text-xs text-stone-500">시트에 있는 일정입니다.</p>
                 )}
-                {rehearsals.drafts.length === 0 && <p className="text-xs text-stone-400">연습 일정이 없습니다. 아래에서 추가하세요.</p>}
+                {rehearsals.drafts.length === 0 && <p className="text-xs text-stone-400">연습 일정이 없습니다.</p>}
                 <div className="space-y-2">
                   {rehearsals.drafts.map((r, i) => (
                     <div key={i} className="flex flex-wrap items-center gap-1">
@@ -313,7 +313,6 @@ function DoneCard({ result, 찬양일, 예배구분 }: { result: WriteResult | n
           {result.rehearsalsSkipped > 0 && ` (이미 있던 ${result.rehearsalsSkipped}건 건너뜀)`}
         </li>
       </ul>
-      <p className="mt-2 text-xs">홈 화면에 바로 나타나고, 거기서 공지를 복사할 수 있습니다.</p>
     </div>
   )
 }

@@ -155,7 +155,7 @@ function CoverageCard({
   links: Map<string, PracticeLink[]>
 }) {
   const { byPart, total } = coverage(songs, links)
-  const thin = COVER_PARTS.filter((p) => (byPart.get(p) ?? 0) < total)
+  const thin = COVER_PARTS.some((p) => (byPart.get(p) ?? 0) < total)
   const query = book.권 != null ? `${book.시리즈} ${book.권}집` : book.시리즈
   return (
     <div className="card space-y-3 p-4">
@@ -179,22 +179,16 @@ function CoverageCard({
           )
         })}
       </ul>
-      {thin.length > 0 && (
-        <div className="space-y-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-          <p>
-            {thin.join('·')} 영상이 빠진 곡이 있습니다. 유튜브에는 있을 수 있습니다 — 곡을 열면 파트마다
-            찾기 버튼이 있고, 찾은 주소를 그 자리에서 넣을 수 있습니다.
-          </p>
-          <a
-            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`[중앙아트] ${query}`)}`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="btn-ghost"
-          >
-            <SearchIcon className="h-5 w-5" />
-            유튜브에서 {query} 찾기
-          </a>
-        </div>
+      {thin && (
+        <a
+          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`[중앙아트] ${query}`)}`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="btn-ghost"
+        >
+          <SearchIcon className="h-5 w-5" />
+          유튜브에서 {query} 찾기
+        </a>
       )}
     </div>
   )

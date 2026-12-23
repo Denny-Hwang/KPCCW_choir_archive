@@ -99,7 +99,7 @@ export function RehearsalEditDialog({
           {done ? (
             <div className="card space-y-3 p-4">
               <p className="font-bold">연습 일정을 고쳤습니다.</p>
-              <p className="text-xs text-stone-500">홈의 공지 문구에도 바로 반영됩니다. 이미 보낸 공지는 다시 복사해서 올리세요.</p>
+              <p className="text-xs text-stone-500">이미 보낸 공지는 다시 복사해서 올리세요.</p>
               <button type="button" className="btn-primary" onClick={onClose}>
                 닫기
               </button>
@@ -107,9 +107,6 @@ export function RehearsalEditDialog({
           ) : (
             <>
               <section className="card space-y-3 p-4">
-                <p className="text-xs text-stone-500">
-                  날짜를 바꾸면 요일에 맞춰 구분과 시각이 자동으로 채워집니다. 수요일은 저녁 8시, 주일은 1시 30분이 기본입니다.
-                </p>
                 {drafts.length === 0 && <p className="text-xs text-stone-400">연습 일정이 없습니다. 저장하면 이 찬양일의 일정이 모두 지워집니다.</p>}
                 <div className="space-y-2">
                   {drafts.map((r, i) => {

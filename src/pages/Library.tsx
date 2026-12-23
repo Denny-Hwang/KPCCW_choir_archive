@@ -89,10 +89,7 @@ export default function Library() {
           ))}
         </ul>
       ) : (
-        <Empty
-          title="조건에 맞는 곡이 없습니다."
-          hint={data.songs.length ? '필터를 넓혀 보세요.' : undefined}
-        />
+        <Empty title="조건에 맞는 곡이 없습니다." />
       )}
 
       {planning && <PlanDialog song={planning} onClose={() => setPlanning(null)} />}
