@@ -20,7 +20,7 @@
   "kv_namespaces": [{ "binding": "PREVIEW", "id": "e4d63272d6004be6a0f53cefea35fb9b" }],
   "triggers": {
     // 매시간 한 번. 시트를 고치면 한 시간 안에 미리보기 문구가 따라온다.
-    "crons": ["37 * * * *"]
+    "crons": ["50 * * * *"]
   },
   "observability": {
     "enabled": true,

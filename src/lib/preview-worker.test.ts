@@ -12,6 +12,7 @@ const NOW = new Date('2026-08-15T18:00:00Z')
 
 const fixture = JSON.parse(readFileSync('fixtures/sample-payload.json', 'utf8')) as RawPayload
 const json = JSON.stringify(fixture)
+const bytes = (text: string) => new TextEncoder().encode(text)
 
 function setup(stored: string | null = null) {
   const kv = new Map<string, string>(stored ? [['og', stored]] : [])
@@ -42,7 +43,7 @@ describe('previewOf', () => {
       const data = parsePayload(fixture)
       const whole = ogText(data, todayIn(data.config.시간대, now))
       expect(whole).not.toBeNull()
-      expect(previewOf(json, now)).toEqual(whole)
+      expect(previewOf(bytes(json), now)).toEqual(whole)
     }
   })
 
@@ -55,16 +56,23 @@ describe('previewOf', () => {
         config: [{ 키: '앱_제목', 값: '성가대' }],
       })
     const description = '파트별 연습 영상 · 성가대'
-    expect(previewOf(tricky(''), NOW)).toEqual({ title: '8월 23일 찬양 — 새 "노래"', description })
+    expect(previewOf(bytes(tricky('')), NOW)).toEqual({ title: '8월 23일 찬양 — 새 "노래"', description })
     // 곡 행을 못 읽으면 표시명에서 제목을 뽑는다.
-    expect(previewOf(tricky('}],'), NOW)).toEqual({ title: '8월 23일 찬양 — 새 노래', description })
+    expect(previewOf(bytes(tricky('}],')), NOW)).toEqual({ title: '8월 23일 찬양 — 새 노래', description })
+  })
+
+  it('오늘은 응답에 적힌 시트 시간대의 날짜로 본다', () => {
+    const at = (updatedAt: string) => previewOf(bytes(JSON.stringify({ ...fixture, updatedAt })), new Date('2030-01-01T00:00:00Z'))
+    expect(at('2026-08-23T23:30:00-07:00')?.title).toContain('8월 23일')
+    expect(at('2026-08-24T00:10:00-07:00')?.title).toContain('9월 13일')
   })
 
   it('다가오는 찬양이 없으면 null, 오류 응답이면 던진다', () => {
-    expect(previewOf(json, new Date('2030-01-01T00:00:00Z'))).toBeNull()
-    expect(previewOf('{"services":[]}', NOW)).toBeNull()
-    expect(() => previewOf('{"error":"시트 없음"}', NOW)).toThrow('services')
-    expect(() => previewOf('<html>로그인</html>', NOW)).toThrow('services')
+    expect(previewOf(bytes(json), new Date('2030-01-01T00:00:00Z'))).toBeNull()
+    expect(previewOf(bytes('{"services":[]}'), NOW)).toBeNull()
+    expect(() => previewOf(bytes('{"error":"시트 없음"}'), NOW)).toThrow('services')
+    expect(() => previewOf(bytes('<html>로그인</html>'), NOW)).toThrow('services')
+    expect(() => previewOf(bytes('{"services":[{"찬양일":"2026-08-23"}'), NOW)).toThrow('끊겼습니다')
   })
 })
 
@@ -74,7 +82,7 @@ describe('refreshPreview', () => {
     vi.stubGlobal('fetch', async () => new Response(json))
     const { env, kv } = setup()
     await refreshPreview(env, NOW)
-    expect(JSON.parse(kv.get('og')!)).toEqual(previewOf(json, NOW))
+    expect(JSON.parse(kv.get('og')!)).toEqual(previewOf(bytes(json), NOW))
     expect(env.PREVIEW.put.mock.calls[0][2]).toEqual({ expirationTtl: 86_400 })
   })
 
