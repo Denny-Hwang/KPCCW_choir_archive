@@ -108,10 +108,23 @@ export function linksByPart(links: PracticeLink[], order: Part[]): Array<{ part:
   return out
 }
 
-export function totalAttendance(service: Service): number | null {
+export interface Attendance {
+  total: number
+  /** 'parts' = 사람이 적은 파트별 인원의 합, 'video' = 찬양기록 영상 장면에서 센 수. */
+  source: 'parts' | 'video'
+}
+
+/** 참석 인원. 사람이 적은 파트별 인원이 언제나 먼저고, 없을 때만 영상에서 센 수를 쓴다. */
+export function attendanceOf(service: Service): Attendance | null {
   const parts = [service.S인원, service.A인원, service.T인원, service.B인원]
-  if (parts.every((p) => p == null)) return null
-  return parts.reduce<number>((sum, p) => sum + (p ?? 0), 0)
+  if (parts.some((p) => p != null)) {
+    return { total: parts.reduce<number>((sum, p) => sum + (p ?? 0), 0), source: 'parts' }
+  }
+  return service.영상인원 != null ? { total: service.영상인원, source: 'video' } : null
+}
+
+export function totalAttendance(service: Service): number | null {
+  return attendanceOf(service)?.total ?? null
 }
 
 /** 표시명에서 곡 제목만. songs에 없는 표시명(오타·삭제)도 읽을 수 있게 한다. */

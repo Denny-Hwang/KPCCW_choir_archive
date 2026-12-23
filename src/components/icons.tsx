@@ -135,6 +135,31 @@ export function PlannerTabIcon(props: IconProps) {
   )
 }
 
+export function StatsTabIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path
+        d="M4 20.5h16M7 17v-5M12 17V5M17 17V9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </Svg>
+  )
+}
+
+export function PeopleIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="9" cy="8" r="3.5" fill="currentColor" />
+      <path d="M2.5 19.5a6.5 6.5 0 0 1 13 0z" fill="currentColor" />
+      <circle cx="16.8" cy="9" r="2.6" fill="currentColor" />
+      <path d="M17.3 19.5h4.2a5 5 0 0 0-6.3-4.8 8 8 0 0 1 2.1 4.8z" fill="currentColor" />
+    </Svg>
+  )
+}
+
 export function ChecklistIcon(props: IconProps) {
   return <PlannerTabIcon {...props} />
 }

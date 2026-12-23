@@ -21,6 +21,7 @@ export const SERVICE_COLUMNS = [
   '세션',
   '기록영상URL',
   '메모',
+  '영상인원',
 ] as const
 
 /** 시트 `rehearsals`의 열 순서 (§4.4). */
@@ -47,7 +48,7 @@ export function buildServicePaste(services: PlannedService[]): string {
     .filter((s) => s.찬양일)
     .sort((a, b) => a.찬양일.localeCompare(b.찬양일))
     .map((s) =>
-      row([s.찬양일, s.예배구분, s.곡[0] ?? '', s.곡[1] ?? '', s.곡[2] ?? '', '', '', '', '', '', '', '']),
+      row([s.찬양일, s.예배구분, s.곡[0] ?? '', s.곡[1] ?? '', s.곡[2] ?? '', '', '', '', '', '', '', '', '']),
     )
     .join('\n')
 }

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useArchive } from '../lib/useArchive'
-import { groupServicesByMonth, totalAttendance } from '../lib/derive'
+import { groupServicesByMonth } from '../lib/derive'
 import { formatMonth, formatMonthDay, monthKey, todayKey, weekdayOf } from '../lib/date'
 import { normalizeLink } from '../lib/youtube'
+import { AttendanceBadge } from '../components/AttendanceBadge'
 import { Empty, RecordingButton, Spinner } from '../components/ui'
 import { PartLinkChips } from '../components/PartLinks'
 import { RecordingMini, RecordingThumb } from '../components/RecordingThumb'
@@ -106,21 +107,15 @@ export default function Archive() {
               {expanded && (
                 <ul className="divide-y divide-stone-100 border-t border-stone-100">
                   {group.services.map((service) => {
-                    const total = totalAttendance(service)
                     const record = service.기록영상URL ? normalizeLink(service.기록영상URL, null) : null
                     return (
                       <li key={`${service.찬양일}-${service.예배구분}`} className="px-4 py-3">
-                        <div className="flex items-baseline justify-between gap-2">
+                        <div className="flex items-start justify-between gap-2">
                           <p className="text-base font-semibold">
                             {formatMonthDay(service.찬양일)} ({weekdayOf(service.찬양일)})
                             {service.예배구분 && <span className="ml-1 text-xs font-normal text-stone-400">{service.예배구분}</span>}
                           </p>
-                          {total != null && (
-                            <p className="shrink-0 text-xs text-stone-500">
-                              S{service.S인원 ?? 0} A{service.A인원 ?? 0} T{service.T인원 ?? 0} B{service.B인원 ?? 0} · 총{' '}
-                              {total}
-                            </p>
-                          )}
+                          <AttendanceBadge service={service} />
                         </div>
 
                         <ul className="mt-1 space-y-0.5">

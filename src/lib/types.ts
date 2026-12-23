@@ -63,6 +63,8 @@ export interface Service {
   A인원: number | null
   T인원: number | null
   B인원: number | null
+  /** 찬양기록 영상 장면에서 센 사람 수. 파트별 인원이 없을 때만 쓴다 (§4.3). */
+  영상인원: number | null
   세션: string
   기록영상URL: string
   메모: string

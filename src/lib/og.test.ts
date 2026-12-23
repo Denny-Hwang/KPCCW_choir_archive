@@ -9,7 +9,7 @@ const data: ArchiveData = {
   config: DEFAULT_CONFIG,
   songs: [],
   services: [
-    { 찬양일: '2026-10-25', 예배구분: '주일', 곡: ['감사의 노래 (중38-14)'], S인원: null, A인원: null, T인원: null, B인원: null, 세션: '', 기록영상URL: '', 메모: '' },
+    { 찬양일: '2026-10-25', 예배구분: '주일', 곡: ['감사의 노래 (중38-14)'], S인원: null, A인원: null, T인원: null, B인원: null, 영상인원: null, 세션: '', 기록영상URL: '', 메모: '' },
   ],
   rehearsals: [{ 찬양일: '2026-10-25', 연습일: '2026-10-18', 시각: '13:30', 구분: '주일', 장소: '', 메모: '' }],
   practiceLinks: [],

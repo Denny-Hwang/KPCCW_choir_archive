@@ -5,6 +5,7 @@ import { buildNotice, noticeWarnings } from '../lib/notice'
 import { buildServiceView, pickFeaturedService, songPath, totalAttendance } from '../lib/derive'
 import { daysBetween, formatKoreanTime, formatLongDate, formatMonthDay, monthKey, rehearsalKindOf, todayKey, weekdayOf } from '../lib/date'
 import type { Rehearsal } from '../lib/types'
+import { AttendanceBadge } from '../components/AttendanceBadge'
 import { PartLinks } from '../components/PartLinks'
 import { RehearsalEditDialog } from '../components/RehearsalEditDialog'
 import { ChecklistIcon } from '../components/icons'
@@ -118,10 +119,7 @@ export default function Home() {
           />
 
           {view.total != null && (
-            <p className="text-xs text-stone-500">
-              참석 S{featured.S인원 ?? 0} A{featured.A인원 ?? 0} T{featured.T인원 ?? 0} B{featured.B인원 ?? 0} · 총{' '}
-              {view.total}명
-            </p>
+            <AttendanceBadge service={featured} />
           )}
 
           {/* 다가오는 찬양에는 아직 찬양기록이 있을 수 없다. 게시판으로 보내는 안내는
@@ -178,7 +176,7 @@ export default function Home() {
                     <span className="flex shrink-0 items-center gap-1.5 text-xs text-stone-400">
                       {s.기록영상URL && <RecordingMini url={s.기록영상URL} />}
                       {total != null
-                        ? `총 ${total}명`
+                        ? `${total}명`
                         : rehearsalCount > 0
                           ? `${rehearsalCount}회 연습`
                           : ''}

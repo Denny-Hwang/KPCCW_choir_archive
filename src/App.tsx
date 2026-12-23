@@ -11,12 +11,14 @@ import {
   RefreshIcon,
   ShelfTabIcon,
   SongTabIcon,
+  StatsTabIcon,
 } from './components/icons'
 import Home from './pages/Home'
 import Archive from './pages/Archive'
 import Library from './pages/Library'
 import Shelf from './pages/Shelf'
 import SongDetail from './pages/SongDetail'
+import Stats from './pages/Stats'
 
 // 선곡·설정은 총무와 지휘자만 여는 화면이고 이 앱에서 가장 무겁다.
 // 대원이 홈만 보고 닫는 흔한 경우에 이걸 먼저 받게 할 이유가 없다.
@@ -34,6 +36,7 @@ const Ready = lazy(() => import('./pages/Ready'))
 const TABS = [
   { to: '/', label: '홈', end: true, Icon: HomeTabIcon },
   { to: '/archive', label: '아카이브', end: false, Icon: ArchiveTabIcon },
+  { to: '/stats', label: '통계', end: false, Icon: StatsTabIcon },
   { to: '/library', label: '곡', end: false, Icon: SongTabIcon },
   { to: '/shelf', label: '서가', end: false, Icon: ShelfTabIcon },
   { to: '/planner', label: '선곡', end: false, Icon: PlannerTabIcon },
@@ -77,14 +80,14 @@ function Chrome() {
           </div>
         </div>
         {/* 아이콘 + 글자. 글자만 있던 탭은 작고 붙어 있어 손가락으로 누르기도, 한눈에 찾기도 어려웠다. */}
-        <nav className="grid grid-cols-5 gap-1 px-2 pb-2">
+        <nav className="grid grid-cols-6 gap-0.5 px-2 pb-2 sm:gap-1">
           {TABS.map(({ to, label, end, Icon }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[13px] font-semibold transition ${
+                `flex flex-col items-center gap-0.5 whitespace-nowrap rounded-xl py-1.5 text-[12px] font-semibold tracking-tight transition sm:text-[13px] ${
                   isActive ? 'bg-stone-800 text-white' : 'text-stone-500 hover:bg-stone-100'
                 }`
               }
@@ -105,6 +108,7 @@ function Chrome() {
             <Route path="/" element={<Home />} />
             <Route path="/archive" element={<Archive />} />
             <Route path="/archive/:month" element={<Archive />} />
+            <Route path="/stats" element={<Stats />} />
             <Route path="/library" element={<Library />} />
             <Route path="/shelf" element={<Shelf />} />
             <Route path="/shelf/:bookCode" element={<Shelf />} />

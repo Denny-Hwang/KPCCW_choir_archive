@@ -16,7 +16,7 @@ function song(partial: Partial<Song>): Song {
 }
 
 function service(찬양일: string, 곡: string[]): Service {
-  return { 찬양일, 예배구분: '주일', 곡, S인원: 8, A인원: 7, T인원: 4, B인원: 5, 세션: '', 기록영상URL: '', 메모: '' }
+  return { 찬양일, 예배구분: '주일', 곡, S인원: 8, A인원: 7, T인원: 4, B인원: 5, 영상인원: null, 세션: '', 기록영상URL: '', 메모: '' }
 }
 
 describe('sundaysInMonth', () => {
@@ -261,8 +261,8 @@ describe('붙여넣기 블록 (§12.1)', () => {
       ]),
     ).toBe(
       [
-        '2026-10-04\t주일\t가곡 (중47-01)\t다곡 (중47-03)\t\t\t\t\t\t\t\t',
-        '2026-10-11\t주일\t나곡 (중47-02)\t\t\t\t\t\t\t\t\t',
+        '2026-10-04\t주일\t가곡 (중47-01)\t다곡 (중47-03)\t\t\t\t\t\t\t\t\t',
+        '2026-10-11\t주일\t나곡 (중47-02)\t\t\t\t\t\t\t\t\t\t',
       ].join('\n'),
     )
   })
