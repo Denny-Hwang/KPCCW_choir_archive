@@ -6,6 +6,7 @@ import { buildServiceView, pickFeaturedService, songPath, totalAttendance } from
 import { daysBetween, formatKoreanTime, formatLongDate, formatMonthDay, monthKey, rehearsalKindOf, todayKey, weekdayOf } from '../lib/date'
 import type { Rehearsal } from '../lib/types'
 import { AttendanceBadge } from '../components/AttendanceBadge'
+import { ChoirApps } from '../components/ChoirApps'
 import { PartLinks } from '../components/PartLinks'
 import { RehearsalEditDialog } from '../components/RehearsalEditDialog'
 import { ChecklistIcon } from '../components/icons'
@@ -32,9 +33,12 @@ export default function Home() {
   const featured = pickFeaturedService(data.services, today)
   if (!featured) {
     return (
-      <Empty
-        title="아직 등록된 찬양일이 없습니다."
-      />
+      <div className="space-y-6">
+        <Empty
+          title="아직 등록된 찬양일이 없습니다."
+        />
+        <ChoirApps />
+      </div>
     )
   }
 
@@ -134,6 +138,9 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {/* 공지는 총무의 일이고 이건 대원이 쓰는 것이라 공지보다 앞에 둔다. */}
+      <ChoirApps />
 
       <Section title="공지">
         {warnings.length > 0 && (
