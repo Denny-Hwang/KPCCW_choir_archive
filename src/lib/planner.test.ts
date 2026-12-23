@@ -3,7 +3,7 @@ import { buildCandidates, filterCandidates, EMPTY_FILTER, initialPlan, nextServi
 import { buildRehearsalPaste, buildServicePaste, findDuplicateServiceDates } from './paste'
 import { DEFAULT_CONFIG } from './schema'
 import { linkIndex, pickFeaturedService, songUsage, sungHistory, totalAttendance } from './derive'
-import { daysBetween, nthWeekdayOfMonth, previousWeekday, sundaysInMonth } from './date'
+import { daysBetween, nextMonthOf, nthWeekdayOfMonth, previousWeekday, sundaysInMonth } from './date'
 import type { ArchiveData, PracticeLink, Service, Song } from './types'
 
 function song(partial: Partial<Song>): Song {
@@ -26,6 +26,29 @@ describe('sundaysInMonth', () => {
 
   it('1일이 일요일인 달도 포함한다', () => {
     expect(sundaysInMonth(2026, 11)[0]).toBe('2026-11-01')
+  })
+})
+
+describe('nextMonthOf', () => {
+  it('12월에는 다음 해 1월을 연다', () => {
+    expect(nextMonthOf(new Date(2026, 11, 1))).toEqual({ year: 2027, month: 1 })
+    expect(nextMonthOf(new Date(2026, 11, 31, 23, 59))).toEqual({ year: 2027, month: 1 })
+  })
+
+  it('그 밖의 달에는 같은 해 다음 달을 연다', () => {
+    expect(nextMonthOf(new Date(2026, 10, 30))).toEqual({ year: 2026, month: 12 })
+    expect(nextMonthOf(new Date(2027, 0, 1))).toEqual({ year: 2027, month: 2 })
+  })
+
+  it('31일에도 짧은 달을 건너뛰지 않는다', () => {
+    expect(nextMonthOf(new Date(2027, 0, 31))).toEqual({ year: 2027, month: 2 })
+  })
+
+  it('12월에 연 선곡 초안의 날짜도 다음 해다', () => {
+    const { year, month } = nextMonthOf(new Date(2026, 11, 22))
+    const plan = initialPlan(year, month, DEFAULT_CONFIG)
+    expect(plan.length).toBeGreaterThan(0)
+    expect(plan.every((d) => d.찬양일.startsWith('2027-01-'))).toBe(true)
   })
 })
 

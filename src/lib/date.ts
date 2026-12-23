@@ -71,6 +71,18 @@ export function monthsBetween(fromKey: string, toKey: string): number | null {
   return (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth())
 }
 
+/**
+ * 다음 달의 연도와 월. 월간 선곡이 처음 여는 달이다.
+ *
+ * 월만 1로 되돌리고 연도를 그대로 두면 12월에 "올해 1월"이 열려, 열한 달 지난 달의
+ * 선곡과 공지를 만들게 된다. 연도와 월은 반드시 함께 계산한다.
+ * 1일을 거치므로 1월 31일에도 2월을 건너뛰지 않는다.
+ */
+export function nextMonthOf(now: Date): { year: number; month: number } {
+  const first = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+  return { year: first.getFullYear(), month: first.getMonth() + 1 }
+}
+
 /** 해당 월의 모든 주일(일요일) 날짜키. 월간 선곡의 찬양일 자동 생성에 쓴다. */
 export function sundaysInMonth(year: number, month: number): string[] {
   const out: string[] = []

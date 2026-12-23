@@ -13,7 +13,7 @@ import {
 import { buildRehearsalPaste, buildServicePaste, findDuplicateServiceDates, pasteHeader, REHEARSAL_COLUMNS, SERVICE_COLUMNS } from '../lib/paste'
 import { buildMonthlySummary, buildNotice } from '../lib/notice'
 import { seasonHintFor, titleOf } from '../lib/derive'
-import { alignRehearsal, formatKoreanTime, formatMonthDay, rehearsalMismatch, todayKey, weekdayOf } from '../lib/date'
+import { alignRehearsal, formatKoreanTime, formatMonthDay, nextMonthOf, rehearsalMismatch, todayKey, weekdayOf } from '../lib/date'
 import { SongPicker } from '../components/SongPicker'
 import { SheetApply } from '../components/SheetApply'
 import { CopyBlock, Badge, Section } from '../components/ui'
@@ -28,12 +28,10 @@ import { CopyBlock, Badge, Section } from '../components/ui'
  */
 export default function Planner() {
   const { data, links, songs } = useArchive()
-  const now = new Date()
-  const [year, setYear] = useState(now.getFullYear())
-  const [month, setMonth] = useState(now.getMonth() + 2 > 12 ? 1 : now.getMonth() + 2)
-  const [plan, setPlan] = useState<PlannedDate[]>(() =>
-    initialPlan(now.getFullYear(), now.getMonth() + 2 > 12 ? 1 : now.getMonth() + 2, data.config),
-  )
+  const [initial] = useState(() => nextMonthOf(new Date()))
+  const [year, setYear] = useState(initial.year)
+  const [month, setMonth] = useState(initial.month)
+  const [plan, setPlan] = useState<PlannedDate[]>(() => initialPlan(initial.year, initial.month, data.config))
   const [picking, setPicking] = useState<string | null>(null)
 
   const monthStr = `${year}-${String(month).padStart(2, '0')}`
