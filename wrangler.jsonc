@@ -1,5 +1,5 @@
 // Cloudflare Workers 배포 설정. 순서와 이유는 docs/CLOUDFLARE.md.
-// 비밀값(DEPLOY_HOOK_URL)은 여기 적지 않는다. Cloudflare 화면에서 Secret으로 넣는다.
+// 비밀값은 쓰지 않는다. 시트는 앱과 똑같이 공개 읽기 주소(src/lib/endpoint.ts)로 읽는다.
 {
   // Cloudflare에서 저장소를 연결할 때 적는 이름과 같아야 한다. 다르면 빌드가 실패한다.
   // 앱 주소가 https://<이 이름>.<계정 서브도메인>.workers.dev/ 가 된다.
@@ -11,11 +11,16 @@
     "directory": "./dist",
     "binding": "ASSETS",
     // 화면 이동은 전부 # 뒤에서 일어나지만, 모르는 경로로 들어와도 앱을 연다.
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // 첫 화면만 Worker를 거친다 — 카톡 미리보기 로봇에게 다음 찬양을 실어 주기 위해서다.
+    // 나머지 파일은 Worker 없이 바로 나간다.
+    "run_worker_first": ["/"]
   },
+  // 다음 찬양 문구를 담아 두는 곳 (worker/preview.ts). id는 비밀값이 아니다.
+  "kv_namespaces": [{ "binding": "PREVIEW", "id": "e4d63272d6004be6a0f53cefea35fb9b" }],
   "triggers": {
-    // UTC. 로스앤젤레스 아침 6시(겨울)·7시(여름) 무렵 — deploy.yml의 예약과 같은 시각이다.
-    "crons": ["17 14 * * *"]
+    // 매시간 한 번. 시트를 고치면 한 시간 안에 미리보기 문구가 따라온다.
+    "crons": ["37 * * * *"]
   },
   "observability": {
     "enabled": true,

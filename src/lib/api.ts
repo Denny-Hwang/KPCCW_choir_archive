@@ -5,6 +5,7 @@
  * 캐시가 있으면 즉시 그리고, 네트워크는 뒤에서 갱신한다. 네트워크가 실패해도
  * 마지막으로 성공한 응답이 화면에 남는다.
  */
+import { DEFAULT_ENDPOINT } from './endpoint'
 import { parsePayload } from './schema'
 import type { ArchiveData, RawPayload } from './types'
 
@@ -12,16 +13,6 @@ const CACHE_KEY = 'kpccw.archive.cache.v1'
 const ENDPOINT_KEY = 'kpccw.archive.endpoint'
 const WRITE_KEY = 'kpccw.archive.writeKey'
 const EDITOR_KEY = 'kpccw.archive.editor'
-
-/**
- * 배포된 Apps Script 읽기 엔드포인트.
- *
- * 저장소에 둬도 되는 값이다 (§13.3): 앱을 여는 사람의 브라우저에 어차피 노출되고,
- * services는 참석을 파트별 숫자로만 기록해 개인정보가 없다.
- * 여기 박아 두어야 대원들이 카톡 링크로 열자마자 데이터가 보인다 — 각자 설정할 수 없다.
- */
-const DEFAULT_ENDPOINT =
-  'https://script.google.com/macros/s/AKfycbw0mnamF0M6fOE5qryCMneZx48yivldMwz3APG4FquLK3R4zOKlZcG7D0ZPO1eW1v4/exec'
 
 /** 'error' = 못 받았고 보여줄 캐시도 없는 상태. */
 export type DataOrigin = 'network' | 'cache' | 'error'

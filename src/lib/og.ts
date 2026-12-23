@@ -1,9 +1,9 @@
 /**
  * 카톡 링크 미리보기(OG 태그) 문구.
  *
- * 정적 호스팅이라 요청마다 다르게 줄 수는 없다. 대신 배포할 때(그리고 매일 아침 예약 배포로)
+ * GitHub Pages는 요청마다 다르게 줄 수 없어, 배포할 때(그리고 매일 아침 예약 배포로)
  * 그 시점의 다음 찬양으로 index.html의 태그를 바꿔 쓴다 — scripts/og-tags.ts.
- * 카톡은 미리보기를 한동안 캐시하므로 하루 단위면 충분하다.
+ * Cloudflare는 Worker가 매시간 문구를 만들어 두고 미리보기 로봇에게만 바꿔 준다 — worker/preview.ts.
  */
 import { buildServiceView, pickFeaturedService } from './derive'
 import { formatMonthDay } from './date'

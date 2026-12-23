@@ -6,20 +6,13 @@
  * 무엇이 실패해도 빌드를 깨지 않는다 — 기본 문구로 남을 뿐이다. 미리보기 때문에 배포가 멈추면 안 된다.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
+import { DEFAULT_ENDPOINT } from '../src/lib/endpoint'
 import { parsePayload } from '../src/lib/schema'
 import { applyOgText, ogText, todayIn } from '../src/lib/og'
 import type { RawPayload } from '../src/lib/types'
 
-function endpoint(): string {
-  const injected = process.env.VITE_API_URL?.trim()
-  if (injected) return injected
-  const src = readFileSync('src/lib/api.ts', 'utf8')
-  return src.match(/const DEFAULT_ENDPOINT =\s*'([^']+)'/)?.[1] ?? ''
-}
-
 async function main() {
-  const url = endpoint()
-  if (!url) return console.log('og: 엔드포인트가 없어 건너뜁니다.')
+  const url = process.env.VITE_API_URL?.trim() || DEFAULT_ENDPOINT
   const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(30_000) })
   if (!res.ok) return console.log(`og: 서버 응답 ${res.status} — 기본 문구로 둡니다.`)
   const data = parsePayload((await res.json()) as RawPayload)
