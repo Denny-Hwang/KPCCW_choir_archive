@@ -4,6 +4,14 @@ import { monthsBetween, monthKey } from './date'
 import type { AppConfig, ArchiveData, Part, PracticeLink, Rehearsal, Service, Song } from './types'
 import { PART_ORDER } from './types'
 
+/**
+ * 날짜키(YYYY-MM-DD)·시각(HH:MM)의 순서. 자릿수가 고정된 숫자라 글자 순서가 곧 시간 순서다.
+ * localeCompare는 첫 호출에 언어 자료를 읽느라 무거워, CPU 한도가 있는 worker/preview.ts에서 쓸 수 없다.
+ */
+function compareKeys(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0
+}
+
 /** 표시명 → 곡. 같은 표시명이 둘이면 먼저 나온 행이 이긴다. */
 export function songIndex(songs: Song[]): Map<string, Song> {
   const map = new Map<string, Song>()
@@ -39,7 +47,7 @@ export function rehearsalIndex(rehearsals: Rehearsal[]): Map<string, Rehearsal[]
     map.set(r.찬양일, list)
   }
   for (const list of map.values()) {
-    list.sort((a, b) => a.연습일.localeCompare(b.연습일) || a.시각.localeCompare(b.시각))
+    list.sort((a, b) => compareKeys(a.연습일, b.연습일) || compareKeys(a.시각, b.시각))
   }
   return map
 }
@@ -164,7 +172,7 @@ export function buildServiceView(service: Service, data: ArchiveData): ServiceVi
 /** 다가오는 찬양일. 없으면 가장 최근 것 (§6.1). */
 export function pickFeaturedService(services: Service[], todayKey: string): Service | null {
   if (!services.length) return null
-  const sorted = [...services].sort((a, b) => a.찬양일.localeCompare(b.찬양일))
+  const sorted = [...services].sort((a, b) => compareKeys(a.찬양일, b.찬양일))
   return sorted.find((s) => s.찬양일 >= todayKey) ?? sorted[sorted.length - 1]
 }
 

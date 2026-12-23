@@ -9,8 +9,8 @@
 import { DEFAULT_ENDPOINT } from '../src/lib/endpoint'
 import { pickFeaturedService } from '../src/lib/derive'
 import { applyOgText, ogText, todayIn, type OgText } from '../src/lib/og'
-import { parsePayload } from '../src/lib/schema'
-import type { RawPayload, RawRow } from '../src/lib/types'
+import { DEFAULT_TIMEZONE, parsePayload } from '../src/lib/schema'
+import type { RawRow } from '../src/lib/types'
 
 export interface Env {
   /** wrangler.jsonc의 assets.binding */
@@ -27,57 +27,94 @@ const KEY = 'og'
 /** 시트를 하루 동안 못 읽으면 지난 문구를 버리고 기본 문구로 돌아간다. */
 const KEEP_SECONDS = 86_400
 
-/**
- * 응답 글자에서 한 시트의 행만 읽는다.
- *
- * 응답은 1MB쯤이고 거의 다 곡·연습 링크다. 전부 해석하면 무료 플랜의 CPU 한도(10ms)에 닿는다.
- * JSON 문자열 안의 따옴표는 늘 \" 라서 `"키":[`는 값 속에 나타날 수 없다.
+/*
+ * 아래는 응답을 바이트인 채로 훑는다. 1MB쯤 되는 응답을 글자로 바꾸거나 통째로 해석하면 그것만으로
+ * 무료 플랜의 CPU 한도(실행당 10ms)에 닿는다. 필요한 것은 그중 몇 행뿐이다.
  */
-function rowsOf(json: string, key: string): RawRow[] | null {
-  const marker = `"${key}":[`
-  const at = json.indexOf(marker)
-  if (at === -1) return null
-  const from = at + marker.length - 1
-  if (json[from + 1] === ']') return []
-  // 값에 "}]"가 들어 있으면 거기서는 해석이 안 되므로 다음 것으로 넘어간다.
-  for (let end = json.indexOf('}]', from); end !== -1; end = json.indexOf('}]', end + 1)) {
+const encoder = new TextEncoder()
+const decoder = new TextDecoder()
+const code = (char: string) => char.charCodeAt(0)
+const [QUOTE, COLON, BACKSLASH] = ['"', ':', '\\'].map(code)
+const [ARRAY, ARRAY_END, ROW, ROW_END] = ['[', ']', '{', '}'].map(code)
+
+/** 시트 이름 → 행 배열이 시작하는 자리. 값 속의 따옴표는 늘 \" 라서 `"키":[`로 보이는 값은 없다. */
+function sectionsOf(bytes: Uint8Array): Map<string, number> {
+  const sections = new Map<string, number>()
+  for (let at = bytes.indexOf(ARRAY); at !== -1; at = bytes.indexOf(ARRAY, at + 1)) {
+    if (bytes[at - 1] !== COLON || bytes[at - 2] !== QUOTE || bytes[at - 3] === BACKSLASH) continue
+    sections.set(decoder.decode(bytes.subarray(bytes.lastIndexOf(QUOTE, at - 3) + 1, at - 2)), at)
+  }
+  return sections
+}
+
+/** 이 자리에서 시작하는 시트의 행들. */
+function rowsAt(bytes: Uint8Array, from: number | undefined): RawRow[] {
+  if (from === undefined) return []
+  for (let end = bytes.indexOf(ARRAY_END, from); end !== -1; end = bytes.indexOf(ARRAY_END, end + 1)) {
+    if (end !== from + 1 && bytes[end - 1] !== ROW_END) continue
     try {
-      return JSON.parse(json.slice(from, end + 2)) as RawRow[]
+      return JSON.parse(decoder.decode(bytes.subarray(from, end + 1))) as RawRow[]
     } catch {
-      // 다음 후보로
+      // 값 속에 있던 "}]"다. 다음 것으로 넘어간다.
     }
   }
-  return null
+  // 빈 시트로 보면 담아 둔 문구를 지우게 된다.
+  throw new Error('시트 응답이 중간에 끊겼습니다')
 }
 
 /** 곡 시트에서 이 표시명의 행 하나. 못 찾으면 null — 제목은 표시명에서 뽑아 쓴다(titleOf). */
-function songRow(json: string, 표시명: string): RawRow | null {
-  const at = json.indexOf(`"표시명":${JSON.stringify(표시명)}`, Math.max(0, json.indexOf('"songs":[')))
+function songRow(bytes: Uint8Array, from: number | undefined, 표시명: string): RawRow | null {
+  const at = from === undefined ? -1 : find(bytes, encoder.encode(`"표시명":${JSON.stringify(표시명)}`), from)
   if (at === -1) return null
   try {
-    return JSON.parse(json.slice(json.lastIndexOf('{', at), json.indexOf('}', at) + 1)) as RawRow
+    return JSON.parse(decoder.decode(bytes.subarray(bytes.lastIndexOf(ROW, at), bytes.indexOf(ROW_END, at) + 1))) as RawRow
   } catch {
     return null
   }
 }
 
+/** 바이트에서 바이트를 찾는다 (Boyer–Moore–Horspool). 찾는 것이 길어 대부분을 건너뛴다. 없으면 -1. */
+function find(bytes: Uint8Array, needle: Uint8Array, from: number): number {
+  const last = needle.length - 1
+  const skip = new Uint16Array(256).fill(needle.length)
+  for (let i = 0; i < last; i++) skip[needle[i]] = last - i
+  for (let at = from; at + last < bytes.length; at += skip[bytes[at + last]]) {
+    let i = last
+    while (i >= 0 && bytes[at + i] === needle[i]) i--
+    if (i < 0) return at
+  }
+  return -1
+}
+
+/**
+ * 시트 시간대의 오늘. 응답의 updatedAt이 이미 그 시간대로 적혀 있어 앞 열 글자를 쓴다.
+ * 시간대 계산(Intl)은 첫 호출이 무거워 그 표기가 없을 때만 한다.
+ */
+function todayOf(bytes: Uint8Array, now: Date): string {
+  const head = decoder.decode(bytes.subarray(0, 100))
+  return head.match(/"updatedAt":"(\d{4}-\d{2}-\d{2})T[^"]*[+-]\d{2}:\d{2}"/)?.[1] ?? todayIn(DEFAULT_TIMEZONE, now)
+}
+
 /** 시트 응답 → 미리보기 문구. 다가오는 찬양이 없으면 null. 응답이 이상하면 던진다. */
-export function previewOf(json: string, now: Date): OgText | null {
-  const services = rowsOf(json, 'services')
-  if (!services) throw new Error('시트 응답에 services가 없습니다')
-  const raw: RawPayload = { services, rehearsals: rowsOf(json, 'rehearsals') ?? [], config: rowsOf(json, 'config') ?? [] }
-  const data = parsePayload(raw)
-  const today = todayIn(data.config.시간대, now)
-  const next = pickFeaturedService(data.services, today)
-  const songs = (next?.곡 ?? []).map((name) => songRow(json, name)).filter((r): r is RawRow => !!r)
-  return ogText({ ...data, songs: parsePayload({ songs }).songs }, today)
+export function previewOf(bytes: Uint8Array, now: Date): OgText | null {
+  const sections = sectionsOf(bytes)
+  if (!sections.has('services')) throw new Error('시트 응답에 services가 없습니다')
+  const services = rowsAt(bytes, sections.get('services'))
+  const today = todayOf(bytes, now)
+  const next = pickFeaturedService(parsePayload({ services }).services, today)
+  if (!next || next.찬양일 < today) return null
+  const songs = next.곡.map((name) => songRow(bytes, sections.get('songs'), name)).filter((r): r is RawRow => !!r)
+  const rehearsals = rowsAt(bytes, sections.get('rehearsals'))
+  // 문구에 쓰는 설정은 앱 제목뿐이다. 시간대까지 넘기면 Intl이 돈다.
+  const config = rowsAt(bytes, sections.get('config')).filter((row) => row['키'] === '앱_제목')
+  return ogText(parsePayload({ services, songs, rehearsals, config }), today)
 }
 
 export async function refreshPreview(env: Env, now: Date = new Date()): Promise<void> {
   const res = await fetch(DEFAULT_ENDPOINT, { redirect: 'follow', signal: AbortSignal.timeout(60_000) })
   // 던져야 Cloudflare 기록에 실패로 남는다. 담아 둔 문구는 KEEP_SECONDS 동안 그대로 쓴다.
   if (!res.ok) throw new Error(`시트 응답 ${res.status}`)
-  const og = previewOf(await res.text(), now)
+  const og = previewOf(new Uint8Array(await res.arrayBuffer()), now)
   if (og) await env.PREVIEW.put(KEY, JSON.stringify(og), { expirationTtl: KEEP_SECONDS })
   else await env.PREVIEW.delete(KEY)
   console.log(JSON.stringify({ event: 'preview', result: og ? 'stored' : 'empty', title: og?.title }))
