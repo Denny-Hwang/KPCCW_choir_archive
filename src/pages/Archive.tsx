@@ -81,7 +81,8 @@ export default function Archive() {
             <div
               key={group.month}
               ref={group.month === target ? targetRef : undefined}
-              className={`card overflow-hidden ${
+              // 위에 붙어 있는 머리줄(약 120px)에 날짜와 인원이 가려지지 않게 띄운다.
+              className={`card scroll-mt-36 overflow-hidden ${
                 group.month === target ? 'ring-2 ring-stone-800 ring-offset-2 ring-offset-paper' : ''
               }`}
             >
