@@ -182,3 +182,46 @@ export function AlertCircleIcon(props: IconProps) {
     </Svg>
   )
 }
+
+/* ---- 다른 성가대 앱 ---- */
+
+export function PianoIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M9.2 13v6M14.8 13v6" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7.7 5h3v8h-3zM13.3 5h3v8h-3z" fill="currentColor" />
+    </Svg>
+  )
+}
+
+export function ScoreIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path
+        d="M6 3.5h8.5L19 8v11.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M12.8 15.5V9l2.7 1.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="11" cy="15.6" r="2" fill="currentColor" />
+    </Svg>
+  )
+}
+
+export function ExternalIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path
+        d="M13.5 5H19v5.5M19 5l-8 8M16.5 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1h4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  )
+}
