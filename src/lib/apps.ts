@@ -20,7 +20,7 @@ export const CHOIR_APPS: ChoirApp[] = [
   },
   {
     이름: 'Music Note',
-    주소: 'https://denny-hwang.github.io/Music_note_maker/',
+    주소: 'https://score-extractor.sungjoo420.workers.dev/',
     // 유튜브 링크로 바로 뽑으려면 PC에 도우미를 깔아야 한다. 링크만 넣으면 되는 것처럼 적지 않는다.
     설명: '악보가 나오는 영상 파일을 올리면 악보만 뽑아 PDF나 PNG로 만듭니다.',
     표시: 'PC 권장',
