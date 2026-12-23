@@ -248,7 +248,7 @@ Apps Script 편집기에서 **배포 > 새 배포 > 웹 앱**:
 여기가 틀리면 앱이 JSON 대신 로그인 페이지를 받아 아무것도 안 보입니다.
 시트 자체는 비공개로 남고, 대원들은 로그인 없이 앱만 봅니다.
 
-발급된 `.../exec` 주소를 [`src/lib/api.ts`](src/lib/api.ts)의 `DEFAULT_ENDPOINT`에 넣습니다.
+발급된 `.../exec` 주소를 [`src/lib/endpoint.ts`](src/lib/endpoint.ts)의 `DEFAULT_ENDPOINT`에 넣습니다.
 
 같은 배포가 `다음 찬양으로`·`시트에 반영`의 쓰기(POST)도 받습니다. 키는 `config` 시트의
 `앱편집키` 행입니다(기본 `selah`, 대소문자 무관). `config`는 JSON으로 통째로 나가지만
@@ -431,6 +431,8 @@ npm run og       # (빌드 뒤) dist/index.html의 카톡 미리보기를 다음
 > GitHub은 저장소에 **60일 동안 변경이 없으면 예약 작업을 꺼 버립니다.** 시트만 고치며 쓰는 동안
 > 실제로 꺼진 적이 있어(2026-12), 주간 점검이 매일 배포와 자기 자신을 매주 다시 켜도록 해 두었습니다.
 > 그래도 꺼져 있으면 저장소의 Actions 탭에서 워크플로를 골라 `Enable workflow`를 누르면 됩니다.
+
+> Cloudflare 주소의 미리보기는 배포와 상관없이 매시간 시트를 읽어 바뀝니다([docs/CLOUDFLARE.md](docs/CLOUDFLARE.md)).
 
 > 카톡은 미리보기를 한동안 캐시합니다. 이미 공유된 링크의 미리보기는 바로 바뀌지 않을 수 있습니다.
 

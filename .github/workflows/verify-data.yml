@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - name: 시트 응답 점검
         run: |
-          URL="${VITE_API_URL:-$(sed -n "s/^  '\(https:\/\/script.google.com[^']*\)'.*/\1/p" src/lib/api.ts)}"
+          URL="${VITE_API_URL:-$(sed -n "s/^  '\(https:\/\/script.google.com[^']*\)'.*/\1/p" src/lib/endpoint.ts)}"
           npm run verify -- "$URL" --strict
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}

@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "verify": "node scripts/run.mjs",
     "find-recordings": "node scripts/find-recordings.mjs",
-    "build:cf": "npm test && BASE_PATH=/ npm run build && npm run og",
+    "build:cf": "npm test && BASE_PATH=/ npm run build",
     "deploy:cf": "npm run build:cf && npx --yes wrangler@4 deploy",
     "icons": "node scripts/render-icons.mjs",
     "og": "RUN_ENTRY=scripts/og-tags.ts node scripts/run.mjs",
