@@ -6,6 +6,7 @@ import { formatLongDate, todayKey } from '../lib/date'
 import { PlanDialog } from '../components/PlanDialog'
 import { VerifyLinks } from '../components/VerifyLinks'
 import { MissingParts } from '../components/MissingParts'
+import { AttendanceBadge } from '../components/AttendanceBadge'
 import { RecordingThumb } from '../components/RecordingThumb'
 import { Badge, Empty, Section, Spinner, UnverifiedBadge } from '../components/ui'
 
@@ -105,8 +106,11 @@ export default function SongDetail() {
               return (
                 <li key={date} className="space-y-2 px-4 py-2">
                   <div className="flex items-center justify-between">
-                    <span>{formatLongDate(date)}</span>
-                    <span className="text-xs text-stone-400">{service?.예배구분}</span>
+                    <span>
+                      {formatLongDate(date)}
+                      {service?.예배구분 && <span className="ml-1 text-xs text-stone-400">{service.예배구분}</span>}
+                    </span>
+                    {service && <AttendanceBadge service={service} />}
                   </div>
                   {service?.기록영상URL && <RecordingThumb url={service.기록영상URL} title={song.제목} />}
                 </li>

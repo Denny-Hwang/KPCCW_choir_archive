@@ -11,7 +11,7 @@ function song(p: Partial<Song>): Song {
   }
 }
 function service(찬양일: string, 곡: string[]): Service {
-  return { 찬양일, 예배구분: '주일', 곡, S인원: null, A인원: null, T인원: null, B인원: null, 세션: '', 기록영상URL: '', 메모: '' }
+  return { 찬양일, 예배구분: '주일', 곡, S인원: null, A인원: null, T인원: null, B인원: null, 영상인원: null, 세션: '', 기록영상URL: '', 메모: '' }
 }
 function link(파트: string, 검증: boolean): PracticeLink {
   return { 표시명: '가곡 (중47-01)', 파트, URL: 'https://youtu.be/vk1nDmhdy2w', 시작초: null, 올린이: '', 출처: 'manual', 검증 }

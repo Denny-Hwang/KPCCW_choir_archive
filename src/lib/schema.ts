@@ -252,6 +252,7 @@ export function parseService(row: RawRow, tz: string = DEFAULT_TIMEZONE): Servic
     A인원: num(pick(row, 'A인원')),
     T인원: num(pick(row, 'T인원')),
     B인원: num(pick(row, 'B인원')),
+    영상인원: num(pick(row, '영상인원')),
     세션: str(pick(row, '세션')),
     기록영상URL: str(pick(row, '기록영상URL')),
     메모: str(pick(row, '메모')),
