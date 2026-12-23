@@ -6,7 +6,7 @@ import { formatMonth, formatMonthDay, monthKey, todayKey, weekdayOf } from '../l
 import { normalizeLink } from '../lib/youtube'
 import { Empty, RecordingButton, Spinner } from '../components/ui'
 import { PartLinkChips } from '../components/PartLinks'
-import { PlayIcon } from '../components/icons'
+import { RecordingMini, RecordingThumb } from '../components/RecordingThumb'
 
 /** 월별 아카이브 (§6.2). 연도 경계는 저장이 평면이라 자연히 넘어간다 (§3). */
 export default function Archive() {
@@ -74,6 +74,8 @@ export default function Archive() {
       <div className="space-y-3">
         {visible.map((group) => {
           const expanded = open.has(group.month)
+          // 접힌 달도 그림으로 알아볼 수 있게, 그 달의 가장 최근 찬양기록을 머리줄에 둔다.
+          const preview = group.services.find((s) => s.기록영상URL)?.기록영상URL
           return (
             <div
               key={group.month}
@@ -89,7 +91,8 @@ export default function Archive() {
               >
                 <span className="text-lg font-bold">{formatMonth(group.month)}</span>
                 <span className="flex items-center gap-1 text-sm text-stone-400">
-                  {group.services.length}회
+                  {!expanded && preview && <RecordingMini url={preview} />}
+                  <span className="ml-1">{group.services.length}회</span>
                   <svg
                     viewBox="0 0 24 24"
                     aria-hidden
@@ -142,18 +145,16 @@ export default function Archive() {
                           )}
                         </ul>
 
+                        {record && (
+                          <div className="mt-2">
+                            <RecordingThumb
+                              url={record.shareUrl}
+                              title={service.곡.map((표시명) => songs.get(표시명)?.제목 || 표시명).join(' / ')}
+                            />
+                          </div>
+                        )}
+
                         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-stone-500">
-                          {record && (
-                            <a
-                              href={record.shareUrl}
-                              target="_blank"
-                              rel="noreferrer noopener"
-                              className="chip bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white hover:brightness-110"
-                            >
-                              <PlayIcon className="h-5 w-5" />
-                              찬양기록
-                            </a>
-                          )}
                           {service.세션 && <span>세션 {service.세션}</span>}
                           {service.메모 && <span className="text-stone-400">{service.메모}</span>}
                         </div>

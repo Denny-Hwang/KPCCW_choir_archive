@@ -6,6 +6,7 @@ import { formatLongDate, todayKey } from '../lib/date'
 import { PlanDialog } from '../components/PlanDialog'
 import { VerifyLinks } from '../components/VerifyLinks'
 import { MissingParts } from '../components/MissingParts'
+import { RecordingThumb } from '../components/RecordingThumb'
 import { Badge, Empty, Section, Spinner, UnverifiedBadge } from '../components/ui'
 
 /** 곡 상세 (§6.5). 메타데이터 + 파트별 영상 + 이 곡을 부른 날짜 이력 + "다음 찬양으로". */
@@ -102,9 +103,12 @@ export default function SongDetail() {
             {이력.map((date) => {
               const service = data.services.find((s) => s.찬양일 === date)
               return (
-                <li key={date} className="flex items-center justify-between px-4 py-2">
-                  <span>{formatLongDate(date)}</span>
-                  <span className="text-xs text-stone-400">{service?.예배구분}</span>
+                <li key={date} className="space-y-2 px-4 py-2">
+                  <div className="flex items-center justify-between">
+                    <span>{formatLongDate(date)}</span>
+                    <span className="text-xs text-stone-400">{service?.예배구분}</span>
+                  </div>
+                  {service?.기록영상URL && <RecordingThumb url={service.기록영상URL} title={song.제목} />}
                 </li>
               )
             })}
