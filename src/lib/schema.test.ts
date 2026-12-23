@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bool, dateKey, num, parseConfig, parsePayload, parseSeasonHints, parseService, str, timeKey } from './schema'
+import { bool, dateKey, isBlankRow, num, parseConfig, parsePayload, parseSeasonHints, parseService, str, timeKey } from './schema'
 
 describe('원시값 강제 변환', () => {
   it('bool은 시트 체크박스와 문자열 TRUE를 모두 받는다', () => {
@@ -131,6 +131,22 @@ describe('parseSeasonHints', () => {
   it('"1:일반, 12:성탄" 형식을 읽는다', () => {
     expect(parseSeasonHints('1:일반, 12:성탄')).toEqual({ 1: '일반', 12: '성탄' })
     expect(parseSeasonHints('13:없는달, x:쓰레기')).toEqual({})
+  })
+})
+
+describe('isBlankRow', () => {
+  it('꺼진 체크박스만 있는 행은 빈 행이다', () => {
+    // 체크박스 열은 시트 끝 행까지 깔려 있어, 아무도 안 쓴 행이 이런 모양으로 온다.
+    expect(isBlankRow({ 표시명: '', 파트: '', URL: '', 검증: false })).toBe(true)
+    expect(isBlankRow({ 집코드: '', 보유: false, 비고: '  ' })).toBe(true)
+    expect(isBlankRow({})).toBe(true)
+    expect(isBlankRow(null)).toBe(true)
+  })
+
+  it('무엇이든 채워져 있으면 빈 행이 아니다 — 키가 빈 행은 여전히 "버려진 행"으로 잡혀야 한다', () => {
+    expect(isBlankRow({ 표시명: '', 파트: '합창', URL: '', 검증: false })).toBe(false)
+    expect(isBlankRow({ 집코드: '', 보유: true })).toBe(false)
+    expect(isBlankRow({ 집코드: '', 권: 0 })).toBe(false)
   })
 })
 

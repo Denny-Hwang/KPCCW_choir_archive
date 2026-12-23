@@ -423,6 +423,33 @@ describe('nextServiceReadiness_ (주간 자동 점검)', () => {
   })
 })
 
+describe('readSheet_의 빈 행', () => {
+  it('꺼진 체크박스만 있는 행은 내보내지 않는다', () => {
+    // 검증·보유 체크박스는 시트 맨 끝 행까지 깔려 있다. 그 빈 행들이 JSON에 실리면
+    // 폰이 매번 수천 행을 더 받고, 주간 점검이 그것을 "버려진 행"으로 세어 늘 실패한다.
+    const { gs, state } = load()
+    const links = state.ss.sheets.practice_links
+    const before = (gs.readSheet_(state.ss, 'practice_links', 'America/Los_Angeles') as unknown[]).length
+    for (let i = 0; i < 50; i++) links.rows.push(['', '', '', '', '', '', false])
+    const rows = gs.readSheet_(state.ss, 'practice_links', 'America/Los_Angeles') as Array<Record<string, unknown>>
+    expect(rows).toHaveLength(before)
+    expect(rows.every((r) => r['표시명'])).toBe(true)
+  })
+
+  it('검증이 꺼진 진짜 행은 그대로 내보낸다', () => {
+    const { gs, state } = load()
+    const rows = gs.readSheet_(state.ss, 'practice_links', 'America/Los_Angeles') as Array<Record<string, unknown>>
+    expect(rows.filter((r) => r['검증'] === false)).toHaveLength(2)
+  })
+
+  it('GET 응답에도 빈 행이 실리지 않는다', () => {
+    const { gs, state } = load()
+    const before = JSON.parse(gs.doGet().text).practiceLinks.length
+    for (let i = 0; i < 50; i++) state.ss.sheets.practice_links.rows.push(['', '', '', '', '', '', false])
+    expect(JSON.parse(gs.doGet().text).practiceLinks).toHaveLength(before)
+  })
+})
+
 describe('config 비밀 행', () => {
   it('알림메일은 GET 응답에 나가지 않는다', () => {
     const { gs, state } = load()

@@ -102,6 +102,8 @@ var CONFIG_SECRET_KEYS = ['앱편집키', '알림메일'];
  * 헤더 행의 이름을 키로 쓴다 (§원칙). 열 위치에 의존하지 않으므로
  * 편집자가 열을 삽입·삭제해도 앱이 깨지지 않는다.
  *
+ * 빈 행은 건너뛴다. 꺼진 체크박스만 있는 행도 빈 행이다.
+ *
  * config의 비밀 행은 기본으로 뺀다. 스크립트 안에서 그 값이 필요할 때만 includeSecrets를 켠다.
  */
 function readSheet_(ss, name, tz, includeSecrets) {
@@ -125,7 +127,10 @@ function readSheet_(ss, name, tz, includeSecrets) {
       if (!headers[c]) continue; // 이름 없는 열은 무시한다.
       var value = normalizeCell_(row[c], tz);
       obj[headers[c]] = value;
-      if (value !== '') hasValue = true;
+      // 꺼진 체크박스(false)는 값으로 치지 않는다. 체크박스 열(검증·보유)은 시트 맨 끝 행까지
+      // 깔려 있어서, 이것을 값으로 치면 빈 행 수천 개가 JSON에 실려 나간다 —
+      // 폰이 매번 그만큼 더 받고, 주간 점검은 그 행들을 "버려진 행"으로 세어 늘 실패했다.
+      if (value !== '' && value !== false) hasValue = true;
     }
 
     if (!hasValue) continue;
