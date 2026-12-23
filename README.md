@@ -263,6 +263,8 @@ Apps Script 편집기에서 **배포 > 새 배포 > 웹 앱**:
 > 저장소를 private으로 바꾸면 (무료 플랜에서) Pages가 꺼지고, 다시 public으로 돌려도
 > **저절로 켜지지 않습니다.** 워크플로가 `enablement: true`로 스스로 켜도록 해 두었지만,
 > 조직 정책으로 막히면 Settings > Pages에서 직접 켜야 합니다.
+>
+> 저장소를 private으로 두고 쓰려면 앱을 Cloudflare로 먼저 옮깁니다 → [`docs/CLOUDFLARE.md`](docs/CLOUDFLARE.md)
 
 ### 4. 자료 넣기
 
@@ -474,6 +476,7 @@ npm run verify -- https://script.google.com/macros/s/.../exec
 |---|---|
 | [`docs/SPEC.md`](docs/SPEC.md) | 기획서 원문 |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | **지금 이렇게 되어 있는 이유** — 고치기 전에 먼저 볼 것 |
+| [`docs/CLOUDFLARE.md`](docs/CLOUDFLARE.md) | 앱을 Cloudflare로 옮기고 저장소를 비공개로 바꾸는 순서 |
 | [`docs/BACKFILL-2023-2026.md`](docs/BACKFILL-2023-2026.md) | 2023~2026 기록 원본 (이관 완료) |
 | [`docs/CONFIG-PASTE.md`](docs/CONFIG-PASTE.md) | `config` 시트 최신 기본값 |
 

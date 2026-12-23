@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { movedLink } from './lib/moved'
 import { ArchiveProvider, useArchive } from './lib/useArchive'
 import { Spinner } from './components/ui'
 import {
@@ -95,6 +96,7 @@ function Chrome() {
         </nav>
       </header>
 
+      <MovedNotice />
       <StatusBar origin={origin} error={error} loading={loading} onRetry={reload} />
 
       <main className="flex-1 space-y-5 px-4 py-4">
@@ -132,6 +134,26 @@ function Chrome() {
           </p>
         )}
       </footer>
+    </div>
+  )
+}
+
+/** 앱 주소가 바뀐 뒤, 옛 주소로 들어온 사람에게만 보인다 (docs/CLOUDFLARE.md). */
+function MovedNotice() {
+  const { pathname, search } = useLocation()
+  const link = movedLink(
+    import.meta.env.VITE_MOVED_TO as string | undefined,
+    window.location.origin,
+    pathname + search,
+  )
+  if (!link) return null
+  return (
+    <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p className="font-semibold">앱 주소가 바뀌었어요. 이 주소는 곧 닫힙니다.</p>
+      <p className="mt-0.5">홈 화면에 아이콘을 두셨다면 새 주소에서 다시 추가해 주세요.</p>
+      <a href={link} className="mt-2 inline-block rounded-lg bg-stone-800 px-4 py-2 font-semibold text-white">
+        새 주소로 열기
+      </a>
     </div>
   )
 }

@@ -21,3 +21,21 @@ jobs:
         run: npm test
       - name: 빌드
         run: npm run build
+
+  # Cloudflare에 올라갈 모양 그대로 묶어 본다. --dry-run이라 아무것도 올리지 않는다.
+  cloudflare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # wrangler 4는 Node 22.19 이상이 필요하다.
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 새 주소용 빌드 (자산 경로가 / 바로 아래)
+        run: |
+          npm run build:cf
+          grep -q 'src="/assets/' dist/index.html
+      - name: Cloudflare 설정 확인
+        run: npx --yes wrangler@4 deploy --dry-run
