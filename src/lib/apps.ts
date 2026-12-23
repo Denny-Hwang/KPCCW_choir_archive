@@ -14,8 +14,8 @@ export interface ChoirApp {
 export const CHOIR_APPS: ChoirApp[] = [
   {
     이름: '첫음',
-    주소: 'https://choir-piano-7w3k.det.chatgpt.site/',
-    설명: '건반을 눌러 첫 음을 들어 보는 피아노입니다.',
+    주소: 'https://first-note.sungjoo420.workers.dev/',
+    설명: '파트별 첫 음을 듣고, 내 소리가 맞는지 마이크로 볼 수 있습니다.',
     아이콘: 'piano',
   },
   {
