@@ -357,6 +357,20 @@ function rows(v: unknown): RawRow[] {
   return Array.isArray(v) ? v.filter((r): r is RawRow => !!r && typeof r === 'object') : []
 }
 
+/**
+ * 아무도 채우지 않은 행인가. 꺼진 체크박스(false)만 있는 행도 빈 행이다.
+ *
+ * 체크박스 열(검증·보유)은 시트 맨 끝 행까지 깔려 있어, 예전 스크립트는 그 빈 행들을
+ * `{ …, 검증: false }`로 내려보냈다. 점검 도구가 이것을 "버려진 행"으로 세면
+ * 진짜로 버려진 행(키가 빈 행)이 수천 개 사이에 묻힌다.
+ */
+export function isBlankRow(row: unknown): boolean {
+  if (!row || typeof row !== 'object') return true
+  return Object.values(row as RawRow).every(
+    (v) => v === null || v === undefined || v === false || (typeof v === 'string' && v.trim() === ''),
+  )
+}
+
 export function parsePayload(payload: RawPayload | null | undefined): ArchiveData {
   const p = payload ?? {}
   // 날짜·시각 해석이 시간대에 의존하므로 config를 먼저 읽는다.

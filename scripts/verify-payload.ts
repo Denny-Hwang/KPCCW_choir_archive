@@ -10,7 +10,7 @@
  * 브라우저에서 exec URL을 열면 JSON이 그대로 보이므로, 저장해서 파일로 넘겨도 된다.
  */
 import { readFileSync } from 'node:fs'
-import { parsePayload } from '../src/lib/schema'
+import { isBlankRow, parsePayload } from '../src/lib/schema'
 import {
   brokenLinks,
   buildServiceView,
@@ -25,8 +25,17 @@ import { buildNotice, noticeWarnings } from '../src/lib/notice'
 import { todayKey } from '../src/lib/date'
 import type { RawPayload } from '../src/lib/types'
 
+/**
+ * 사람이 채운 행 수. 꺼진 체크박스만 있는 빈 행은 세지 않는다 —
+ * 그것까지 세면 빈 행이 전부 "버려진 행"이 되어 --strict 점검이 늘 실패한다.
+ */
 function countRows(v: unknown): number {
-  return Array.isArray(v) ? v.length : 0
+  return Array.isArray(v) ? v.filter((row) => !isBlankRow(row)).length : 0
+}
+
+/** 응답에 섞여 온 빈 행 수. 0이 아니면 배포된 Apps Script가 옛 버전이다. */
+function countBlankRows(v: unknown): number {
+  return Array.isArray(v) ? v.filter((row) => isBlankRow(row)).length : 0
 }
 
 async function load(source: string): Promise<RawPayload> {
@@ -70,12 +79,18 @@ async function main() {
     ['practice_links', raw.practiceLinks ?? raw.practice_links, data.practiceLinks.length],
   ]
   let dropped = 0
+  let blank = 0
   for (const [name, rawRows, parsed] of pairs) {
     const before = countRows(rawRows)
     const lost = before - parsed
     dropped += lost
+    blank += countBlankRows(rawRows)
     console.log(`  ${name.padEnd(16)} 시트 ${String(before).padStart(4)} → 앱 ${String(parsed).padStart(4)}` +
       (lost > 0 ? `   ⚠ ${lost}행이 버려짐 (필수 칸이 비었거나 형식 오류)` : ''))
+  }
+  // 오류가 아니라 안내다. 빈 행은 앱이 어차피 버리지만, 매번 내려받는 양이 그만큼 늘어난다.
+  if (blank > 0) {
+    console.log(`  (빈 행 ${blank}개가 응답에 섞여 있음 — 오류는 아님. Apps Script를 새 버전으로 다시 배포하면 사라진다)`)
   }
   console.log(`  updatedAt: ${data.updatedAt || '(없음)'}`)
 

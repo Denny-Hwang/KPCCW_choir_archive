@@ -27,3 +27,22 @@ jobs:
           npm run verify -- "$URL" --strict
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+
+  # GitHub은 저장소에 60일 동안 변경이 없으면 예약(schedule) 워크플로를 조용히 꺼 버린다.
+  # 이 앱은 코드를 안 고치고 시트만 고치며 쓰는 기간이 길어서 실제로 꺼졌다(2026-12):
+  # 매일 배포가 멈춰 카톡 미리보기가 굳었고, 이 점검도 함께 멈췄다.
+  # 워크플로를 "켜기"로 다시 호출하면 그 60일이 새로 시작된다. 매주 여기서 둘 다 켠다.
+  # 위 점검이 실패해도 이 작업은 따로 돈다.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: 예약 워크플로가 꺼지지 않게 다시 켜 둔다
+        run: |
+          for wf in deploy.yml verify-data.yml; do
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/enable"
+            echo "$wf: $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf" --jq .state)"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
