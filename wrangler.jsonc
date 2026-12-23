@@ -1,0 +1,24 @@
+// Cloudflare Workers 배포 설정. 순서와 이유는 docs/CLOUDFLARE.md.
+// 비밀값(DEPLOY_HOOK_URL)은 여기 적지 않는다. Cloudflare 화면에서 Secret으로 넣는다.
+{
+  // Cloudflare에서 저장소를 연결할 때 적는 이름과 같아야 한다. 다르면 빌드가 실패한다.
+  // 앱 주소가 https://<이 이름>.<계정 서브도메인>.workers.dev/ 가 된다.
+  "name": "kpccw-choir",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-22",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 화면 이동은 전부 # 뒤에서 일어나지만, 모르는 경로로 들어와도 앱을 연다.
+    "not_found_handling": "single-page-application"
+  },
+  "triggers": {
+    // UTC. 로스앤젤레스 아침 6시(겨울)·7시(여름) 무렵 — deploy.yml의 예약과 같은 시각이다.
+    "crons": ["17 14 * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  }
+}
