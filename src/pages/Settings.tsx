@@ -48,7 +48,7 @@ export default function Settings() {
               autoComplete="off"
             />
             <p className="mt-1 text-xs text-stone-400">
-              이 브라우저에만 저장됩니다. 배포 설정은 실행 주체 &lsquo;나&rsquo;, 액세스 &lsquo;모든 사용자&rsquo;여야 합니다.
+              배포 설정: 실행 주체 &lsquo;나&rsquo;, 액세스 &lsquo;모든 사용자&rsquo;
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -93,12 +93,9 @@ export default function Settings() {
               className="field mt-1"
               autoComplete="off"
             />
-            <p className="mt-1 text-xs text-stone-400">
-              곡 화면의 &lsquo;다음 찬양으로&rsquo;·&lsquo;확인&rsquo;·&lsquo;영상 넣기&rsquo;가 시트에 쓸 때 씁니다. 이 브라우저에만 저장되고, 없으면 붙여넣기 블록만 나옵니다.
-            </p>
           </div>
           <div>
-            <label className="label" htmlFor="editor-name">내 이름</label>
+            <label className="label" htmlFor="editor-name">내 이름 (변경기록에 남습니다)</label>
             <input
               id="editor-name"
               type="text"
@@ -111,7 +108,6 @@ export default function Settings() {
               className="field mt-1"
               autoComplete="name"
             />
-            <p className="mt-1 text-xs text-stone-400">시트의 _변경기록에 누가 바꿨는지로 남습니다.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button

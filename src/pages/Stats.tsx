@@ -17,7 +17,6 @@ export default function Stats() {
 
   // 막대는 0에서 시작한다. 가장 많이 선 날을 끝으로 두면 해마다 같은 자로 잰 것이 된다.
   const scale = Math.max(1, ...years.map((y) => y.max ?? 0))
-  const fromVideo = years.reduce((sum, y) => sum + y.fromVideo, 0)
 
   return (
     <div className="space-y-5">
@@ -27,26 +26,12 @@ export default function Stats() {
             <YearRow key={y.year} stats={y} scale={scale} />
           ))}
         </ul>
-        <p className="text-[13px] leading-relaxed text-stone-500">
-          평균은 인원이 적힌 찬양만으로 냈습니다. 횟수는 시트에 기록된 찬양만 센 것이라, 기록이 덜 남은
-          해는 적게 나옵니다.
-        </p>
       </Section>
 
       <Section title="같은 달끼리 비교">
         <MonthTable years={years.map((y) => y.year)} cells={cells} />
-        <p className="text-[13px] leading-relaxed text-stone-500">
-          숫자는 그 달 찬양에 선 인원이고, 누르면 그 달 기록이 열립니다. <b>–</b>는 찬양했지만 인원을 모르는 달,
-          빈칸은 찬양 기록이 없는 달입니다.
-        </p>
+        <p className="text-[13px] text-stone-500">– 인원 기록 없음</p>
       </Section>
-
-      {fromVideo > 0 && (
-        <p className="rounded-xl bg-stone-100 px-4 py-3 text-[13px] leading-relaxed text-stone-600">
-          인원 {fromVideo}건은 찬양기록 영상에 보이는 사람을 센 수입니다. 노래한 대원만 세고 지휘자와 반주자는
-          뺐습니다. 가려지거나 화면 밖에 있던 분이 있으면 실제와 다를 수 있습니다.
-        </p>
-      )}
     </div>
   )
 }

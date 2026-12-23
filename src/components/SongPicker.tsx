@@ -139,7 +139,7 @@ export function SongPicker({
               <input type="checkbox" checked={filter.중복숨김} onChange={(e) => set('중복숨김', e.target.checked)} />
               최근 {warnMonths}개월 내 부른 곡 숨기기
             </label>
-            <label className="flex items-center gap-1" title="songs 시트의 검증 칸을 체크한 곡만 봅니다.">
+            <label className="flex items-center gap-1">
               <input type="checkbox" checked={filter.검증만} onChange={(e) => set('검증만', e.target.checked)} />
               시트에서 확인 체크한 곡만
             </label>
@@ -183,7 +183,6 @@ export function SongPicker({
           {!visible.length && (
             <li className="p-8 text-center text-sm text-stone-400">
               조건에 맞는 곡이 없습니다.
-              {anyFilter && ' 필터를 지워 보세요.'}
             </li>
           )}
         </ul>

@@ -8,7 +8,7 @@ import { SearchIcon } from './icons'
 import { WriteKeyField } from './WriteKeyField'
 
 /**
- * 곡 상세의 "아직 없는 파트".
+ * 곡 상세의 "없는 파트 유튜브에서 찾기".
  *
  * 시트에 없다고 유튜브에 없는 것이 아니다 — 채널 동기화가 놓친 영상이 실제로 있었다(36집 알토 등).
  * 대원은 "유튜브에서 찾기"로 바로 듣고, 총무·지휘자는 찾은 영상 주소를 붙여넣어
@@ -69,10 +69,7 @@ export function MissingParts({
 
   return (
     <div className="card space-y-3 p-4">
-      <div>
-        <p className="text-base font-bold">아직 없는 파트</p>
-        <p className="text-sm text-stone-500">앱에 없어도 유튜브에는 있을 수 있습니다. 눌러서 찾아보세요.</p>
-      </div>
+      <p className="text-base font-bold">없는 파트 유튜브에서 찾기</p>
       <div className="flex flex-wrap gap-2">
         {missing.map((p) => (
           <a

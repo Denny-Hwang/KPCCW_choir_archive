@@ -107,7 +107,7 @@ export default function Planner() {
           <ChecklistIcon className="h-6 w-6" />
           이번 주 준비 상태
         </span>
-        <span className="text-sm text-stone-400">파트 영상·연습·공지 →</span>
+        <span className="text-sm text-stone-400">→</span>
       </Link>
       <div className="card space-y-3 p-4">
         <div className="flex flex-wrap items-end gap-2">
@@ -202,7 +202,7 @@ export default function Planner() {
 
       <Section title="시트 붙여넣기 블록">
         <p className="mb-2 text-xs text-stone-500">
-          위 버튼을 못 쓰거나 실패한 날이 있을 때. 해당 시트의 <strong>마지막 행 다음 칸</strong>을 선택하고 붙여넣으세요.
+          해당 시트의 <strong>마지막 행 다음 칸</strong>에 붙여넣으세요.
         </p>
         <div className="space-y-3">
           <PasteBlock title="services" columns={SERVICE_COLUMNS} text={servicePaste} />
@@ -241,7 +241,7 @@ function PasteBlock({ title, columns, text }: { title: string; columns: readonly
       <p className="text-sm font-bold">{title}</p>
       <p className="mt-1 truncate text-[11px] text-stone-400">열 순서: {pasteHeader(columns).replace(/\t/g, ' · ')}</p>
       <pre className="my-2 max-h-40 overflow-auto whitespace-pre rounded-xl bg-stone-50 p-3 font-mono text-[11px]">
-        {text || '(선곡을 하면 여기에 나타납니다)'}
+        {text || '(없음)'}
       </pre>
       <CopyBlock text={text} label={`${title} 블록 복사`} />
     </div>

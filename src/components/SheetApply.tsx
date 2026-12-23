@@ -60,8 +60,7 @@ export function SheetApply({ plan, songs }: { plan: PlannedDate[]; songs: Map<st
   return (
     <div className="card space-y-3 p-4">
       <p className="text-xs text-stone-500">
-        곡이 있는 찬양일 {payloads.length}개를 services·rehearsals 시트에 <strong>추가</strong>합니다.
-        같은 날 행이 있으면 빈 곡 칸만 채우고, 이미 있는 연습은 다시 넣지 않습니다.
+        시트에 이미 있는 곡과 연습은 바꾸지 않습니다.
         {skipped > 0 && ` 곡이 없는 ${skipped}개 날은 건너뜁니다.`}
       </p>
 

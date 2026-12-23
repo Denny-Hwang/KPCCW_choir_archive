@@ -15,8 +15,6 @@ export interface YearStats {
   songs: number
   /** 인원이 적힌 찬양 횟수. */
   counted: number
-  /** 그중 영상에서 센 횟수. */
-  fromVideo: number
   average: number | null
   min: number | null
   max: number | null
@@ -47,14 +45,12 @@ export function yearlyStats(services: Service[], today: string): YearStats[] {
   return [...byYear.entries()]
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([year, list]) => {
-      const attendance = list.map(attendanceOf).filter((a) => a !== null)
-      const totals = attendance.map((a) => a.total)
+      const totals = list.map(attendanceOf).flatMap((a) => (a ? [a.total] : []))
       return {
         year,
         services: list.length,
         songs: new Set(list.flatMap((s) => s.곡)).size,
         counted: totals.length,
-        fromVideo: attendance.filter((a) => a.source === 'video').length,
         average: totals.length ? totals.reduce((sum, n) => sum + n, 0) / totals.length : null,
         min: totals.length ? Math.min(...totals) : null,
         max: totals.length ? Math.max(...totals) : null,

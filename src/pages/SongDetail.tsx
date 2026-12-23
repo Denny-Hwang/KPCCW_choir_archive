@@ -67,7 +67,6 @@ export default function SongDetail() {
 
         <div className="mt-3 flex flex-wrap gap-1">
           {song.상태 && <Badge>{song.상태}</Badge>}
-          {song.출처 && <Badge>출처 {song.출처}</Badge>}
           {usage.recent && <Badge tone="danger">최근 {usage.monthsAgo}개월 내 부름</Badge>}
         </div>
 
@@ -76,7 +75,8 @@ export default function SongDetail() {
           다음 찬양으로
         </button>
 
-        {(song.악보스캔URL || song.참고음원URL || song.비고) && (
+        {/* 비고는 시트를 정리하며 남긴 작업 메모라 앱에는 보이지 않는다. */}
+        {(song.악보스캔URL || song.참고음원URL) && (
           <div className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-xs text-stone-600">
             {song.악보스캔URL && (
               <a href={song.악보스캔URL} target="_blank" rel="noreferrer noopener" className="block underline">
@@ -88,7 +88,6 @@ export default function SongDetail() {
                 참고 음원
               </a>
             )}
-            {song.비고 && <p className="text-stone-500">{song.비고}</p>}
           </div>
         )}
       </div>
