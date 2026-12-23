@@ -7,9 +7,11 @@ import { daysBetween, formatKoreanTime, formatLongDate, formatMonthDay, monthKey
 import type { Rehearsal } from '../lib/types'
 import { PartLinks } from '../components/PartLinks'
 import { RehearsalEditDialog } from '../components/RehearsalEditDialog'
-import { ChecklistIcon, PlayIcon } from '../components/icons'
+import { ChecklistIcon } from '../components/icons'
 import { markNoticeCopied } from '../lib/api'
+import { recordingThumbnail } from '../lib/recording'
 import { youtubeSearchUrl } from '../lib/youtube'
+import { RecordingMini, RecordingThumb } from '../components/RecordingThumb'
 import { CopyBlock, Empty, RecordingButton, Section, Spinner } from '../components/ui'
 
 /**
@@ -124,10 +126,14 @@ export default function Home() {
 
           {/* 다가오는 찬양에는 아직 찬양기록이 있을 수 없다. 게시판으로 보내는 안내는
               지난 찬양일 때만 뜻이 있다. */}
-          <RecordingButton
-            recordingUrl={featured.기록영상URL}
-            fallbackUrl={upcoming ? undefined : data.config.예배영상URL}
-          />
+          {recordingThumbnail(featured.기록영상URL) ? (
+            <RecordingThumb url={featured.기록영상URL} title={view.songs.map((s) => s.제목).join(' / ')} />
+          ) : (
+            <RecordingButton
+              recordingUrl={featured.기록영상URL}
+              fallbackUrl={upcoming ? undefined : data.config.예배영상URL}
+            />
+          )}
         </div>
       </div>
 
@@ -170,11 +176,7 @@ export default function Home() {
                       </p>
                     </div>
                     <span className="flex shrink-0 items-center gap-1.5 text-xs text-stone-400">
-                      {s.기록영상URL && (
-                        <span className="text-rose-600">
-                          <PlayIcon label="찬양기록 있음" className="h-5 w-5" />
-                        </span>
-                      )}
+                      {s.기록영상URL && <RecordingMini url={s.기록영상URL} />}
                       {total != null
                         ? `총 ${total}명`
                         : rehearsalCount > 0
